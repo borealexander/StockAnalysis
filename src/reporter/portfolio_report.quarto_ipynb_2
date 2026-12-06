@@ -1,0 +1,121 @@
+{
+  "cells": [
+    {
+      "cell_type": "markdown",
+      "metadata": {},
+      "source": [
+        "---\n",
+        "title: \"Portfolio analysis\"\n",
+        "date: today\n",
+        "author: Alexander Bore\n",
+        "format:\n",
+        "  html:\n",
+        "    theme: cosmo\n",
+        "    toc: true\n",
+        "    toc-depth: 2\n",
+        "    self-contained: true\n",
+        "execute:\n",
+        "  echo: false\n",
+        "  warning: false\n",
+        "---\n"
+      ],
+      "id": "53bc67ce"
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "#| label: setup\n",
+        "import sys\n",
+        "import pickle\n",
+        "from pathlib import Path\n",
+        "import matplotlib.pyplot as plt\n",
+        "\n",
+        "# Koppla in src-mappen så vi kan importera StockVisualizer\n",
+        "src_path = str(Path(\"..\").resolve())\n",
+        "if src_path not in sys.path:\n",
+        "    sys.path.insert(0, src_path)\n",
+        "\n",
+        "from analyzer.StockAnalyzer import StockAnalyzer\n",
+        "from visualizer.StockVisualizer import StockVisualizer\n",
+        "\n",
+        "# Läs in den färdiga datan från StockReporter\n",
+        "with open(\"temp_data.pkl\", \"rb\") as f:\n",
+        "    data = pickle.load(f)\n",
+        "\n",
+        "analyzer = data[\"analyzer\"]\n",
+        "amount = data[\"amount\"]\n",
+        "names = data[\"names\"]\n",
+        "\n",
+        "prices = analyzer.price_data\n",
+        "sma50 = analyzer.sma50\n",
+        "sma200 = analyzer.sma200\n",
+        "log_returns = analyzer.log_returns\n",
+        "tickers = list(analyzer.price_data.columns)\n",
+        "\n",
+        "# Hämta exchange_rates via analyzer.reader (som följer med på köpet!)\n",
+        "exchange_rates = analyzer.reader.get_exchange_rates()\n",
+        "summary_df = analyzer.get_summary(amount=amount, exchange_rates=exchange_rates)\n",
+        "\n",
+        "visualizer = StockVisualizer()"
+      ],
+      "id": "setup",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "#| label: summary_table\n",
+        "\n",
+        "summary_df.style.format(precision=2)"
+      ],
+      "id": "summary_table",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
+      "cell_type": "code",
+      "metadata": {
+        "fig-format": "svg",
+        "fig-width": 12,
+        "fig-height": 6
+      },
+      "source": [
+        "#| label: stock_plots\n",
+        "\n",
+        "import matplotlib.pyplot as plt\n",
+        "from IPython.display import display\n",
+        "\n",
+        "for ticker in tickers:\n",
+        "    # Hämta namn om det finns i names-dictionaryn, annars använd tickern som titel\n",
+        "    title_name = names.get(ticker, ticker)\n",
+        "    \n",
+        "    visualizer.line_hist_multiple(\n",
+        "        ticker=ticker,\n",
+        "        data=prices,\n",
+        "        sma50=analyzer.sma50,\n",
+        "        sma200=analyzer.sma200,\n",
+        "        log_returns=analyzer.log_returns,\n",
+        "        title=title_name,\n",
+        "        bins=30,\n",
+        "        save_fig = False\n",
+        "    )"
+      ],
+      "id": "stock_plots",
+      "execution_count": null,
+      "outputs": []
+    }
+  ],
+  "metadata": {
+    "kernelspec": {
+      "name": "python3",
+      "language": "python",
+      "display_name": "Python 3 (ipykernel)",
+      "path": "C:\\Users\\alexa\\anaconda3\\envs\\stockanalysis\\share\\jupyter\\kernels\\python3"
+    }
+  },
+  "nbformat": 4,
+  "nbformat_minor": 5
+}

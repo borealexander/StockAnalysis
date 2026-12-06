@@ -4,6 +4,7 @@ import pandas as pd
 from reader.StockReader import StockReader
 from analyzer.StockAnalyzer import StockAnalyzer
 from visualizer.StockVisualizer import StockVisualizer
+from reporter.StockReporter import StockReporter
 
 class StockRunner:
 
@@ -37,12 +38,42 @@ class StockRunner:
 
             self.amount = category_data
 
+            
+
 
 
 
     def _load_config(self):
         with open(self.json_path, "r", encoding = "utf-8") as f:
             return json.load(f)
+
+    def run_generate_report(self):
+            
+            reader = StockReader(tickers = self.tickers,
+                                 period = "5y", interval = "1d")
+
+            analyzer = StockAnalyzer(reader)
+            visualizer = StockVisualizer()
+
+            tickers = reader.get_tickers()
+            prices = reader.get_price_data()
+
+            sharp_ratios = analyzer.get_sharpe_ratio(r_f = 0.02, days_in_year=250, period=250)
+            exchange_rates = reader.get_exchange_rates()
+            #sharp_ratios = analyzer.get_sharpe_ratio(r_f = 0.02, days_in_year=250, period=250)
+
+            summary = analyzer.get_summary(amount = self.amount,
+                                           exchange_rates = exchange_rates)
+
+            reporter = StockReporter(reader = reader,
+                                     analyzer = analyzer,
+                                     amount = self.amount,
+                                     names = self.names)
+
+            reporter.generate_portfolio_report()
+
+
+
         
     def run_stock_analysis(self):
         

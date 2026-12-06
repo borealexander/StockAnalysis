@@ -30,5 +30,7 @@ def plot_hist_returns_multiple(ticker, log_returns_data, colors, title = None, b
     plt.tight_layout()
 
     safe_ticker = ticker.replace(".", "_")
+
     plt.savefig(f"plots/log_return_plot_multiple_{safe_ticker}.png", bbox_inches='tight')
+
     plt.close()

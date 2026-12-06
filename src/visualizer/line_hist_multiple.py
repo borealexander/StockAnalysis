@@ -2,9 +2,9 @@ import matplotlib.pyplot as plt
 from visualizer.line_plot_sma import line_plot_sma
 from visualizer.hist_plot_returns import plot_hist_returns
 
-def plot_line_hist_multiple(ticker, price_data, sma50, sma200, log_returns, colors, title, bins = 30, show_density = True):
+def plot_line_hist_multiple(ticker, price_data, sma50, sma200, log_returns, colors, title, bins = 30, show_density = True, save_fig = True):
 
-    fig, axes = plt.subplots(2,3, figsize = (22,12))
+    fig, axes = plt.subplots(2,3, figsize = (18, 9), dpi = 100)
 
     days_in_year = 250
 
@@ -47,5 +47,9 @@ def plot_line_hist_multiple(ticker, price_data, sma50, sma200, log_returns, colo
     plt.tight_layout()
 
     safe_ticker = ticker.replace(".", "_")
-    plt.savefig(f"plots/line_hist_plot_multiple_{safe_ticker}.png", bbox_inches='tight')
+
+    if save_fig:
+        plt.savefig(f"plots/line_hist_plot_multiple_{safe_ticker}.png", bbox_inches='tight')
+
+    plt.show()
     plt.close()

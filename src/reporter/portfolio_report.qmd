@@ -1,0 +1,87 @@
+---
+title: "Portfolio analysis"
+date: today
+author: Alexander Bore
+format:
+  html:
+    theme: cosmo
+    toc: true
+    toc-depth: 2
+    self-contained: true
+execute:
+  echo: false
+  warning: false
+---
+
+
+```{python}
+#| label: setup
+import sys
+import pickle
+from pathlib import Path
+import matplotlib.pyplot as plt
+
+# Koppla in src-mappen så vi kan importera StockVisualizer
+src_path = str(Path("..").resolve())
+if src_path not in sys.path:
+    sys.path.insert(0, src_path)
+
+from analyzer.StockAnalyzer import StockAnalyzer
+from visualizer.StockVisualizer import StockVisualizer
+
+# Läs in den färdiga datan från StockReporter
+with open("temp_data.pkl", "rb") as f:
+    data = pickle.load(f)
+
+analyzer = data["analyzer"]
+amount = data["amount"]
+names = data["names"]
+
+prices = analyzer.price_data
+sma50 = analyzer.sma50
+sma200 = analyzer.sma200
+log_returns = analyzer.log_returns
+tickers = list(analyzer.price_data.columns)
+
+# Hämta exchange_rates via analyzer.reader (som följer med på köpet!)
+exchange_rates = analyzer.reader.get_exchange_rates()
+summary_df = analyzer.get_summary(amount=amount, exchange_rates=exchange_rates)
+
+visualizer = StockVisualizer()
+
+```
+
+```{python}
+#| label: summary_table
+
+summary_df.style.format(precision=2)
+
+```
+
+
+```{python}
+#| label: stock_plots
+#| fig-format: svg
+#| fig-width: 12
+#| fig-height: 6
+#| out-width: "85%"
+
+import matplotlib.pyplot as plt
+from IPython.display import display
+
+for ticker in tickers:
+    # Hämta namn om det finns i names-dictionaryn, annars använd tickern som titel
+    title_name = names.get(ticker, ticker)
+    
+    visualizer.line_hist_multiple(
+        ticker=ticker,
+        data=prices,
+        sma50=analyzer.sma50,
+        sma200=analyzer.sma200,
+        log_returns=analyzer.log_returns,
+        title=title_name,
+        bins=30,
+        save_fig = False
+    )
+
+```

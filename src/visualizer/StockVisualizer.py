@@ -66,7 +66,7 @@ class StockVisualizer:
                                    bins = bins,
                                      show_density = show_density)
         
-    def line_hist_multiple(self, ticker, data, sma50, sma200, log_returns, colors = None, title = None, bins = 30, show_density = True):
+    def line_hist_multiple(self, ticker, data, sma50, sma200, log_returns, colors = None, title = None, bins = 30, show_density = True, save_fig = True):
         
         if colors is None:
             colors = self.colors
@@ -79,7 +79,8 @@ class StockVisualizer:
                                 colors = colors,
                                 title = title,
                                 bins = bins,
-                                show_density = show_density)
+                                show_density = show_density,
+                                save_fig = save_fig)
 
 
 
