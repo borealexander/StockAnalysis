@@ -1,10 +1,12 @@
 import os
 import json
 import pandas as pd
+from itertools import product
 from reader.StockReader import StockReader
 from analyzer.StockAnalyzer import StockAnalyzer
 from visualizer.StockVisualizer import StockVisualizer
 from reporter.StockReporter import StockReporter
+from manager.PortfolioManager import PortfolioManager       
 
 class StockRunner:
 
@@ -37,15 +39,11 @@ class StockRunner:
             self.tickers = list(category_data.keys())
 
             self.amount = category_data
-
-            
-
-
-
-
+   
     def _load_config(self):
         with open(self.json_path, "r", encoding = "utf-8") as f:
             return json.load(f)
+
 
     def run_generate_report(self):
             
@@ -72,7 +70,137 @@ class StockRunner:
 
             reporter.generate_portfolio_report()
 
+    def run_create_portfolio(self):
 
+        reader = StockReader(tickers = self.tickers,
+                                         period = "5y", interval = "1d")
+
+        analyzer = StockAnalyzer(reader)
+
+        manager = PortfolioManager(reader = reader, analyzer = analyzer)
+
+        r_fs = (0.0, 0.01, 0.02, 0.025, 0.05)
+        max_vols = (0.15, 0.20, 0.25, 0.30, 0.35)
+        min_rets = (0.0, 0.10, 0.15, 0.20, 0.25, 0.30)
+        gammas = (1.0, 2.5, 5.0, 10.0, 12.5, 15)
+        solver = "SCIP"
+
+        min_weight = 0.05
+        max_weight = 0.5
+        k = 5
+
+        rows = []
+
+        print("Start testing EF")
+        for rf in r_fs:
+            pf, metrics = manager.create_portfolio_ef(r_f = rf,
+                                                      max_weight = max_weight)
+
+            rows.append({
+                "model": "EF",
+                "k": None,
+                "r_f": rf,
+                "max_vol": None,
+                "min_ret": None,
+                "gamma": None,
+                "expected_annual_return": float(metrics["expected_annual_return"]),
+                "annual_volatility": float(metrics["annual_volatility"]),
+                "sharpe_ratio": float(metrics["sharpe_ratio"])
+            })
+
+        print("Start testing max returns")
+        for max_v, rf in product(max_vols, r_fs):
+
+            pf, metrics = manager.create_portfolio_max_returns(k = k,
+                                                               r_f = rf,
+                                                               max_vol = max_v,
+                                                               min_weight=  min_weight,
+                                                               max_weight = max_weight,
+                                                               solver = solver)
+            
+            rows.append({
+                "model": "Max return",
+                "k": k,
+                "r_f": rf,
+                "max_vol": max_v,
+                "min_ret": None,
+                "gamma": None,
+                "expected_annual_return": float(metrics["expected_annual_return"]),
+                "annual_volatility": float(metrics["annual_volatility"]),
+                "sharpe_ratio": float(metrics["sharpe_ratio"])
+            })
+
+        print("Start testing min var")
+        for min_r, rf in product(min_rets, r_fs):
+
+            pf, metrics = manager.create_portfolio_min_var(k = k,
+                                                            r_f = rf,
+                                                            min_return = min_r,
+                                                            min_weight=  min_weight,
+                                                            max_weight = max_weight,
+                                                            solver = solver)
+            
+            rows.append({
+                "model": "Min variance",
+                "k": k,
+                "r_f": rf,
+                "max_vol": None,
+                "min_ret": min_r,
+                "gamma": None,
+                "expected_annual_return": float(metrics["expected_annual_return"]),
+                "annual_volatility": float(metrics["annual_volatility"]),
+                "sharpe_ratio": float(metrics["sharpe_ratio"])
+            })
+
+        print("Start testing mv")
+        for gam, rf in product(gammas, r_fs):
+
+            pf, metrics = manager.create_portfolio_mv(k = k,
+                                                      r_f = rf,
+                                                      gamma = gam,
+                                                      min_weight=  min_weight,
+                                                      max_weight = max_weight,
+                                                      solver = solver)
+            
+            rows.append({
+                "model": "MV",
+                "k": k,
+                "r_f": rf,
+                "max_vol": None,
+                "min_ret": None,
+                "gamma": gam,
+                "expected_annual_return": float(metrics["expected_annual_return"]),
+                "annual_volatility": float(metrics["annual_volatility"]),
+                "sharpe_ratio": float(metrics["sharpe_ratio"])
+            })            
+
+        df = pd.DataFrame(rows)
+
+        print(df.sort_values(by="sharpe_ratio", ascending=False, na_position="last"))
+        print(df.sort_values(by="expected_annual_return", ascending=False, na_position="last"))
+
+        r_f = 0.025
+        portfolio_ef = manager.create_portfolio_ef(r_f = r_f,
+                                                      max_weight = max_weight)
+        portfolio_max_ret = manager.create_portfolio_max_returns(k = k,
+                                                               r_f = rf,
+                                                               max_vol = 0.15,
+                                                               min_weight=  min_weight,
+                                                               max_weight = max_weight,
+                                                               solver = solver)
+        portfolio_min_var = manager.create_portfolio_min_var(k = k,
+                                                            r_f = r_f,
+                                                            min_return = 0.3,
+                                                            min_weight=  min_weight,
+                                                            max_weight = max_weight,
+                                                            solver = solver)
+        portfolio_mv  = manager.create_portfolio_mv(k = k,
+                                                    r_f = r_f,
+                                                    gamma = 10,
+                                                    min_weight=  min_weight,
+                                                    max_weight = max_weight,
+                                                    solver = solver)
+        print("hej")
 
         
     def run_stock_analysis(self):

@@ -1,0 +1,16 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: Current File",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal",
+      "env": {
+        "KMP_DUPLICATE_LIB_OK": "TRUE",
+        "PYDEVD_WARN_EVALUATION_TIMEOUT": "30"
+      }
+    }
+  ]
+}
