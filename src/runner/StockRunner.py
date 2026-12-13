@@ -77,7 +77,7 @@ class StockRunner:
 
         analyzer = StockAnalyzer(reader)
 
-        manager = PortfolioManager(reader = reader, analyzer = analyzer)
+        manager = PortfolioManager(reader = reader, analyzer = analyzer, include_days = 250)
 
         r_fs = (0.0, 0.01, 0.02, 0.025, 0.05)
         max_vols = (0.15, 0.20, 0.25, 0.30, 0.35)
@@ -200,6 +200,16 @@ class StockRunner:
                                                     min_weight=  min_weight,
                                                     max_weight = max_weight,
                                                     solver = solver)
+
+        weights_df = pd.DataFrame({
+            f"EF ({round(portfolio_ef[1]['sharpe_ratio'], 3)})": portfolio_ef[0],
+            f"Max_ret ({round(portfolio_max_ret[1]['sharpe_ratio'], 3)})": portfolio_max_ret[0],
+            f"Min_var ({round(portfolio_min_var[1]['sharpe_ratio'], 3)})": portfolio_min_var[0],
+            f"MV ({round(portfolio_mv[1]['sharpe_ratio'], 3)})": portfolio_mv[0] 
+        })
+
+        weights_df = weights_df.loc[weights_df.sum(axis=1).sort_values(ascending=False).index]
+        print(weights_df)
         print("hej")
 
         
