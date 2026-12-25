@@ -6,6 +6,7 @@ from visualizer.line_plot_sma_multiple import line_plot_sma_multiple
 from visualizer.hist_plot_returns import plot_hist_returns
 from visualizer.hist_plot_returns_multiple import plot_hist_returns_multiple
 from visualizer.line_hist_multiple import plot_line_hist_multiple
+from visualizer.line_portfolio_measure import plot_line_portfolio_measure
 
 
 class StockVisualizer:
@@ -81,6 +82,15 @@ class StockVisualizer:
                                 bins = bins,
                                 show_density = show_density,
                                 save_fig = save_fig)
+
+    def line_portfolio_measure(self, data, measure, x_variable, save_fig = True):
+
+        plot_line_portfolio_measure(data = data, 
+                                    measure = measure, 
+                                    x_variable = x_variable,
+                                    save_fig = save_fig)
+
+        
 
 
 

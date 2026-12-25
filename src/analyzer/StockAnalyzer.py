@@ -65,6 +65,9 @@ class StockAnalyzer:
         sma = self.get_sma(window)[ticker].dropna()
 
         # check if last day price is above sma
+        if price.empty:
+            return None
+        
         is_above = price.iloc[-1] > sma.iloc[-1]
     
         count = 0
