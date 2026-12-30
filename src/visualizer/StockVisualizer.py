@@ -5,6 +5,7 @@ from visualizer.line_plot_sma import line_plot_sma
 from visualizer.line_plot_sma_multiple import line_plot_sma_multiple
 from visualizer.hist_plot_returns import plot_hist_returns
 from visualizer.hist_plot_returns_multiple import plot_hist_returns_multiple
+from visualizer.line_hist import plot_line_hist
 from visualizer.line_hist_multiple import plot_line_hist_multiple
 from visualizer.line_portfolio_measure import plot_line_portfolio_measure
 
@@ -67,27 +68,45 @@ class StockVisualizer:
                                    bins = bins,
                                      show_density = show_density)
         
-    def line_hist_multiple(self, ticker, data, sma50, sma200, log_returns, colors = None, title = None, bins = 30, show_density = True, save_fig = True):
+    def line_hist(self, ticker, data, sma50, sma200, log_returns, plot_years = 1, colors = None, title = None, bins = 30, show_density = True, save_fig = True):
         
         if colors is None:
             colors = self.colors
 
-        plot_line_hist_multiple(ticker = ticker,
+        plot_line_hist(ticker = ticker,
                                 price_data = data,
                                 sma50 = sma50,
                                 sma200 = sma200,
                                 log_returns = log_returns,
+                                plot_years = plot_years,
                                 colors = colors,
                                 title = title,
                                 bins = bins,
                                 show_density = show_density,
                                 save_fig = save_fig)
 
-    def line_portfolio_measure(self, data, measure, x_variable, save_fig = True):
+    def line_hist_multiple(self, ticker, data, sma50, sma200, log_returns, colors = None, title = None, bins = 30, show_density = True, save_fig = True):
+            
+            if colors is None:
+                colors = self.colors
+    
+            plot_line_hist_multiple(ticker = ticker,
+                                    price_data = data,
+                                    sma50 = sma50,
+                                    sma200 = sma200,
+                                    log_returns = log_returns,
+                                    colors = colors,
+                                    title = title,
+                                    bins = bins,
+                                    show_density = show_density,
+                                    save_fig = save_fig)
+
+    def line_portfolio_measure(self, data, measure, x_variable, plot_title = "test", save_fig = True):
 
         plot_line_portfolio_measure(data = data, 
                                     measure = measure, 
                                     x_variable = x_variable,
+                                    plot_title = plot_title,
                                     save_fig = save_fig)
 
         
